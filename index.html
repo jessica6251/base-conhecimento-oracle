@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base de Conhecimento — Integrador Oracle Cloud</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 272px;
+    min-width: 272px;
+    background: #12121e;
+    color: #c9d1e0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    scrollbar-width: thin;
+    scrollbar-color: #2a2a3e #12121e;
+  }
+
+  .sidebar-brand {
+    padding: 22px 20px 16px;
+    border-bottom: 1px solid #1f1f30;
+  }
+
+  .sidebar-brand h1 { font-size: 13px; font-weight: 700; color: #fff; letter-spacing: 0.03em; margin-bottom: 3px; }
+  .sidebar-brand p { font-size: 11px; color: #555975; }
+
+  .sidebar-search { padding: 12px 16px; border-bottom: 1px solid #1f1f30; }
+  .sidebar-search input {
+    width: 100%; background: #1f1f30; border: none; border-radius: 6px;
+    padding: 7px 10px; font-size: 12px; color: #c9d1e0; outline: none;
+  }
+  .sidebar-search input::placeholder { color: #555975; }
+
+  .nav-section { padding: 10px 0 4px; }
+  .nav-label { padding: 6px 18px 4px; font-size: 10px; font-weight: 700; color: #555975; text-transform: uppercase; letter-spacing: 0.1em; }
+
+  .nav-link {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 18px; font-size: 13px; color: #8892a4; cursor: pointer;
+    border-left: 2px solid transparent; transition: all 0.12s; user-select: none;
+  }
+  .nav-link:hover { background: #1f1f30; color: #c9d1e0; }
+  .nav-link.active { background: #1a1a2e; color: #7c9fff; border-left-color: #7c9fff; font-weight: 500; }
+  .nav-link .icon { font-size: 15px; width: 18px; text-align: center; }
+  .nav-link .count { margin-left: auto; background: #1f1f30; color: #555975; font-size: 10px; padding: 1px 7px; border-radius: 10px; }
+  .nav-link.active .count { background: #1a2240; color: #7c9fff; }
+
+  /* ── Main ── */
+  .main { flex: 1; padding: 36px 40px; max-width: 940px; }
+
+  /* Pages */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Page header */
+  .page-title { font-size: 22px; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+  .page-subtitle { font-size: 14px; color: #6b7280; margin-bottom: 28px; }
+
+  /* Cards de índice */
+  .index-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin-bottom: 32px; }
+  .index-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+    padding: 20px 18px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .index-card:hover { border-color: #7c9fff; box-shadow: 0 2px 10px rgba(124,159,255,0.12); }
+  .index-card-icon { font-size: 26px; margin-bottom: 10px; }
+  .index-card-title { font-size: 14px; font-weight: 600; color: #1a1a2e; margin-bottom: 3px; }
+  .index-card-desc { font-size: 12px; color: #6b7280; }
+
+  /* Stats */
+  .stats { display: flex; gap: 12px; margin-bottom: 30px; flex-wrap: wrap; }
+  .stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 20px; flex: 1; min-width: 110px; }
+  .stat-value { font-size: 26px; font-weight: 700; color: #1a1a2e; }
+  .stat-label { font-size: 12px; color: #6b7280; margin-top: 2px; }
+
+  /* Seção de módulo */
+  .mod-section { margin-bottom: 32px; }
+  .mod-section-title {
+    font-size: 16px; font-weight: 700; color: #1a1a2e;
+    padding-bottom: 10px; border-bottom: 2px solid #e5e7eb; margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* Card de conteúdo */
+  .content-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+    margin-bottom: 16px; overflow: hidden;
+  }
+  .content-card-header {
+    padding: 16px 20px; border-bottom: 1px solid #f3f4f6;
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+  }
+  .content-card-header:hover { background: #fafafa; }
+  .content-card-title { font-size: 14px; font-weight: 600; color: #1a1a2e; flex: 1; }
+  .toggle-icon { font-size: 12px; color: #9ca3af; transition: transform 0.2s; }
+  .content-card-body { padding: 18px 22px; display: none; }
+  .content-card-body.open { display: block; }
+
+  /* Tipografia interna */
+  .content-card-body h4 { font-size: 13px; font-weight: 700; color: #374151; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .content-card-body h4:first-child { margin-top: 0; }
+  .content-card-body p { font-size: 14px; color: #374151; margin-bottom: 10px; line-height: 1.75; }
+  .content-card-body ul { padding-left: 20px; margin-bottom: 10px; }
+  .content-card-body li { font-size: 14px; color: #374151; margin-bottom: 4px; line-height: 1.65; }
+
+  /* Badges */
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 20px; margin-right: 4px; }
+  .badge-blue { background: #dbeafe; color: #1d4ed8; }
+  .badge-green { background: #d1fae5; color: #065f46; }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-purple { background: #ede9fe; color: #5b21b6; }
+
+  /* Alerta / destaque */
+  .alert { border-radius: 8px; padding: 12px 16px; font-size: 14px; margin-bottom: 12px; line-height: 1.6; }
+  .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+  .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+  .alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+  .alert-danger { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+  /* Steps */
+  .steps { counter-reset: step; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; margin-bottom: 10px; align-items: flex-start; }
+  .step-num {
+    min-width: 24px; height: 24px; border-radius: 50%;
+    background: #7c9fff; color: #fff; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; margin-top: 2px;
+  }
+  .step-text { font-size: 14px; color: #374151; line-height: 1.65; }
+
+  /* Tabela comparativa */
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 12px; }
+  .compare-table th { background: #f3f4f6; color: #374151; font-weight: 600; padding: 9px 12px; text-align: left; border-bottom: 2px solid #e5e7eb; }
+  .compare-table td { padding: 9px 12px; border-bottom: 1px solid #f3f4f6; color: #374151; vertical-align: top; }
+  .compare-table tr:last-child td { border-bottom: none; }
+
+  /* Code block */
+  .code-block {
+    background: #1e1e2e; color: #cdd6f4; border-radius: 8px;
+    padding: 14px 16px; font-family: 'Courier New', monospace; font-size: 12px;
+    line-height: 1.6; overflow-x: auto; white-space: pre; margin-bottom: 12px;
+  }
+
+  /* Tag de fluxo */
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+  .flow-step { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 6px; padding: 5px 12px; font-size: 13px; color: #374151; }
+  .flow-arrow { color: #9ca3af; font-size: 14px; }
+
+  /* Team cards */
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .team-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; text-align: center; }
+  .team-avatar { width: 44px; height: 44px; border-radius: 50%; background: #dbeafe; color: #1d4ed8; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+  .team-name { font-size: 13px; font-weight: 600; color: #1a1a2e; margin-bottom: 3px; }
+  .team-role { font-size: 11px; color: #6b7280; line-height: 1.4; }
+
+  /* Client list */
+  .client-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .client-tag { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 6px; padding: 5px 12px; font-size: 13px; color: #374151; }
+
+  /* Link */
+  .doc-link { display: inline-flex; align-items: center; gap: 6px; color: #7c9fff; font-size: 13px; text-decoration: none; margin-bottom: 8px; }
+  .doc-link:hover { text-decoration: underline; }
+
+  /* Empty state */
+  .empty { background: #fff; border: 1px dashed #d1d5db; border-radius: 12px; padding: 40px; text-align: center; color: #9ca3af; }
+  .empty-icon { font-size: 32px; margin-bottom: 10px; }
+
+  /* Search results */
+  #search-results .content-card-body { display: block; }
+
+  @media (max-width: 768px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: relative; }
+    .main { padding: 20px 16px; }
+    .index-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media print {
+    .sidebar { display: none; }
+    .main { padding: 0; max-width: 100%; }
+    .content-card-body { display: block !important; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <h1>BASE DE CONHECIMENTO</h1>
+    <p>Integrador Oracle Cloud · Compliance</p>
+  </div>
+  <div class="sidebar-search">
+    <input type="search" id="search-input" placeholder="Buscar..." oninput="handleSearch(this.value)" />
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Geral</div>
+    <div class="nav-link active" id="nav-index" onclick="showPage('index')"><span class="icon">🏠</span> Início</div>
+
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Fluxos ERP → Compliance</div>
+    <div class="nav-link" id="nav-fdg" onclick="showPage('fdg')"><span class="icon">📤</span> FDG — Emissão</div>
+    <div class="nav-link" id="nav-ar" onclick="showPage('ar')"><span class="icon">📋</span> AR — Emissão</div>
+    <div class="nav-link" id="nav-fdc" onclick="showPage('fdc')"><span class="icon">📥</span> FDC / AP — Entrada</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Módulos e Objetos</div>
+    <div class="nav-link" id="nav-impostos" onclick="showPage('impostos')"><span class="icon">🧾</span> Impostos Retidos</div>
+    <div class="nav-link" id="nav-sped" onclick="showPage('sped')"><span class="icon">📊</span> SPED (F100, F600, K, H)</div>
+    <div class="nav-link" id="nav-contabil" onclick="showPage('contabil')"><span class="icon">📒</span> Dados Contábeis</div>
+    <div class="nav-link" id="nav-artefatos" onclick="showPage('artefatos')"><span class="icon">🔄</span> Artefatos e Retornos</div>
+    <div class="nav-link" id="nav-pedido" onclick="showPage('pedido')"><span class="icon">🛒</span> Pedido de Compra</div>
+    <div class="nav-link" id="nav-guias" onclick="showPage('guias')"><span class="icon">💳</span> Guias de Pagamento</div>
+  </div>
+
+
+</nav>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main class="main">
+
+<!-- ── ÍNDICE ── -->
+<div class="page active" id="page-index">
+  <p class="page-title">Base de Conhecimento — Integrador Oracle Cloud</p>
+
+
+
+  <div class="index-grid">
+    <div class="index-card" onclick="showPage('fdg')"><div class="index-card-icon">📤</div><div class="index-card-title">FDG — Emissão</div><div class="index-card-desc">NF-e, NFS-e, CT-e via UCM</div></div>
+    <div class="index-card" onclick="showPage('ar')"><div class="index-card-icon">📋</div><div class="index-card-title">AR — NFS-e</div><div class="index-card-desc">Fluxo via Extrator CORE</div></div>
+    <div class="index-card" onclick="showPage('fdc')"><div class="index-card-icon">📥</div><div class="index-card-title">FDC / AP</div><div class="index-card-desc">Entrada de documentos</div></div>
+    <div class="index-card" onclick="showPage('impostos')"><div class="index-card-icon">🧾</div><div class="index-card-title">Impostos Retidos</div><div class="index-card-desc">DCTF e retenções</div></div>
+    <div class="index-card" onclick="showPage('sped')"><div class="index-card-icon">📊</div><div class="index-card-title">SPED</div><div class="index-card-desc">F100, F600, Bloco K, Bloco H</div></div>
+    <div class="index-card" onclick="showPage('contabil')"><div class="index-card-icon">📒</div><div class="index-card-title">Dados Contábeis</div><div class="index-card-desc">Lançamentos, Saldos, Cadastros</div></div>
+    <div class="index-card" onclick="showPage('artefatos')"><div class="index-card-icon">🔄</div><div class="index-card-title">Artefatos e Retornos</div><div class="index-card-desc">NFSe, CTe, NFe, Hold</div></div>
+  </div>
+
+  <div class="mod-section-title" style="margin-top: 32px;">📋 Procedimentos Operacionais</div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">🏢 Criação de empresa no Conector</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>Após a criação da infraestrutura no ambiente Oracle, é necessário abrir um <strong>RM para a equipe de Integração</strong> para que a empresa seja cadastrada e configurada no Conector.</p>
+      <p>As informações necessárias variam conforme o tipo de empresa:</p>
+      <table class="compare-table">
+        <tr><th>Tipo</th><th>Informações necessárias</th></tr>
+        <tr><td><strong>Filial nova</strong></td><td>CNPJ da filial</td></tr>
+        <tr><td><strong>Matriz nova</strong></td><td>ID da Legal Entity (LE) + ID do Ledger</td></tr>
+      </table>
+      <div class="alert alert-info">As configurações no Conector só poderão ser realizadas após o recebimento dessas informações. Certifique-se de incluí-las no RM para agilizar o atendimento.</div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">👤 Criação de usuário no Conector</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>Para solicitar a criação de um novo usuário e a liberação de acesso ao Conector, é necessário abrir um <strong>RM para a equipe de Integração</strong>.</p>
+      <div class="alert alert-info">Inclua no RM o nome completo do usuário, e-mail e o nível de acesso desejado para agilizar o cadastro.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FDG ── -->
+<div class="page" id="page-fdg">
+  <p class="page-title">📤 FDG — Fiscal Document Generated</p>
+  <p class="page-subtitle">Fluxo de emissão de NF-e, NFS-e e CT-e via UCM Oracle</p>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Visão geral do fluxo FDG</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>O FDG (Fiscal Document Generated) é o fluxo responsável pela emissão de documentos fiscais a partir do Oracle Cloud. O cliente disponibiliza o XML no diretório UCM e o conector realiza todo o processamento de forma automática.</p>
+      <div class="flow" style="margin-top:14px;">
+        <span class="flow-step">Cliente disponibiliza XML no UCM</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Conector insere data no campo Comments</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Download do XML + Parse</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Envio via Web Service</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Lote processado</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Retorno via FBDI no UCM</span>
+      </div>
+      <div class="alert alert-info" style="margin-top:14px;"><strong>Parse:</strong> etapa em que o XML Oracle é transformado para o padrão de XML do Web Service da Compliance. Apenas documentos com nome iniciado em <code>XML_Nfe</code> são monitorados no diretório UCM.</div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Diretório UCM e campo Comments</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>O conector monitora continuamente o UCM do cliente em busca de novos documentos. Ao capturar um arquivo, ele registra a data no campo <strong>Comments</strong> — esse registro serve como marcação para retirar o documento da fila e evitar reprocessamentos.</p>
+      <ul>
+        <li>Somente arquivos com nome iniciado em <strong>XML_Nfe</strong> são considerados.</li>
+        <li>Após o registro em Comments, o download e o parse do XML são realizados automaticamente.</li>
+        <li>A quantidade de dias retroativos que o conector captura é <strong>parametrizável</strong>.</li>
+        <li>O intervalo de chamada ao UCM também é <strong>parametrizável</strong> (em segundos).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Retorno via FBDI no UCM</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>Após o processamento do lote, o conector envia o retorno ao Oracle por meio de um arquivo FBDI disponibilizado no UCM. O retorno pode ser realizado em <strong>lote</strong> (agrupando múltiplos documentos) ou de forma <strong>individual</strong>.</p>
+      <p>Campos utilizados no arquivo de retorno:</p>
+      <ul>
+        <li><strong>iderp</strong> — identificador do documento no ERP</li>
+        <li><strong>Data de emissão</strong> — opcional</li>
+      </ul>
+      <p>Um único arquivo FBDI pode conter o retorno de múltiplos documentos, como NFS-e e NF-e simultaneamente.</p>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Dúvidas com mapeamento para NBS</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>O campo <code>codNbs</code> enviado à Compliance deve ser mapeado a partir do XML Oracle. Existem duas origens possíveis para essa informação:</p>
+
+      <h4>Opção 1 — via CATEGORY_SET_NAME</h4>
+      <p>Quando o cliente utiliza o conjunto de categorias <code>LACLS_BR_NBS_CODE</code>, o código NBS deve ser recuperado da tag <code>CATEGORY_CODE</code>:</p>
+      <div class="code-block">Compliance: nfServicosEmit/itens/codNbsOracle
+Oracle: NFE/FISCAL_DOC_HEADER/FISCAL_DOC_LINES/OTHER_PRODUCT_CLASSIFICATIONS
+  → CATEGORY_SET_NAME = LACLS_BR_NBS_CODE
+  → recuperar da tag: CATEGORY_CODE</div>
+
+      <h4>Opção 2 — via PRODUCT_FISC_CLASSIFICATION</h4>
+      <p>Quando a informação está na tag <code>PRODUCT_FISC_CLASSIFICATION</code>, o código NBS corresponde ao valor na <strong>quinta posição</strong>, ou seja, o conteúdo que vem após o quarto caractere <code>|</code> (pipe).</p>
+      <div class="code-block">Oracle: NFE/FISCAL_DOC_HEADER/FISCAL_DOC_LINES/PRODUCT_FISC_CLASSIFICATION
+  → considerar o valor na 5ª posição (após o 4º pipe "|")</div>
+
+      <div class="alert alert-warn">Atenção: antes de solicitar ajuste no conector, confirme com o cliente qual das duas abordagens está sendo utilizada no ambiente Oracle dele.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── AR ── -->
+<div class="page" id="page-ar">
+  <p class="page-title">📋 AR — Emissão de NFS-e e Cancelamento</p>
+  <p class="page-subtitle">Fluxo via Extrator CORE Oracle</p>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Fluxo AR — LACLS_ExtractArSpedDataDm_Incremental</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <div class="flow">
+        <span class="flow-step">Cliente disponibiliza XML no Extrator CORE</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Conector captura e seta ATTRIBUTE1=0 e ATTRIBUTE2=1 (em processamento)</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Documento sai da fila</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Download do XML + Parse</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Envio via Web Service</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Retorno via UpdateDFF</span>
+      </div>
+      <p>O período capturado pelo conector é <strong>parametrizável</strong>.</p>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Fluxo AR — LACLS_ExtractArMod21DM</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <div class="flow">
+        <span class="flow-step">Cliente disponibiliza XML no Extrator CORE</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Conector captura e insere NOTE</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Documento sai da fila</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Download XML + Parse</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Retorno via UpdateDFF + uploadAttachment</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Lote processado</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FDC / AP ── -->
+<div class="page" id="page-fdc">
+  <p class="page-title">📥 FDC / AP — Entrada de documentos</p>
+  <p class="page-subtitle">Integração de documentos fiscais de entrada via agendamento</p>
+
+  <div class="content-card" style="border-left: 4px solid #f59e0b;">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">⚠️ Importante — Mapeamento por objeto de integração</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <div class="alert alert-warn">Cada objeto de integração possui seu próprio mapeamento de códigos. O mapeamento realizado para <strong>NF-e não se aplica à NFS-e</strong>, assim como o da NFS-e não se aplica ao CT-e, e assim por diante.</div>
+      <p>Ao analisar ou configurar qualquer mapeamento, sempre confirme o <strong>objeto de integração</strong> específico ao qual ele pertence para evitar configurações incorretas ou cruzadas entre tipos de documento.</p>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Como criar um agendamento</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Acessar o conector e clicar em <strong>+ Adicionar Novo</strong></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">Preencher: <strong>Objeto de Integração</strong>, <strong>Tipo de Objeto de Integração</strong> e <strong>Entidade Legal</strong></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">Definir o período: <strong>GL_DATE</strong> e <strong>LAST_UPDATE_DATE</strong> (opcional)</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-text">Salvar — agendamento fica com status <strong>Agendado</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Status do agendamento</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <table class="compare-table">
+        <tr><th>Status</th><th>Descrição</th></tr>
+        <tr><td><span class="badge badge-blue">Agendado</span></td><td>Agendamento criado, aguardando execução</td></tr>
+        <tr><td><span class="badge badge-amber">Em execução</span></td><td>Quando o minuto vira, o status altera para "Em execução"</td></tr>
+        <tr><td><span class="badge badge-green">Concluído</span></td><td>Execução finalizada com sucesso</td></tr>
+        <tr><td><span class="badge badge-red">Na fila</span></td><td>Outro agendamento em execução — aguarda finalização</td></tr>
+      </table>
+      <div class="alert alert-warn">Se outro agendamento estiver rodando, o novo é colocado na fila e executado somente após o anterior finalizar.</div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Mapeamento — CNPJ da empresa escriturante (G_ORGANIZATIONS)</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>Para a integração de documentos de entrada, é necessário que o XML Oracle contenha o grupo <code>G_ORGANIZATIONS</code>. É a partir deste grupo que o conector captura o <strong>CNPJ da empresa que irá escriturar a nota</strong>.</p>
+
+      <h4>Mapeamento (válido para NF-e, CT-e, NFS-e e NFSC de entrada)</h4>
+      <div class="code-block">Compliance : cpfCnpjCnpj
+Oracle     : G_INVOICES/G_ORGANIZATIONS/TAXPAYER_ID</div>
+
+      <h4>Quando o grupo G_ORGANIZATIONS não é gerado</h4>
+      <p>Se esse grupo não aparecer no XML Oracle, provavelmente o cliente <strong>não vinculou a empresa escriturante</strong> à fatura no ERP. Para corrigir, o cliente deve acessar:</p>
+      <table class="compare-table">
+        <tr><th>Idioma</th><th>Caminho no Oracle Cloud</th></tr>
+        <tr><td>🇧🇷 Português</td><td>AP → Editar Fatura → Mostrar Mais → Contabilidade → <strong>Número de registro fiscal de primeira parte</strong></td></tr>
+        <tr><td>🇺🇸 Inglês</td><td>AP → Edit Invoice → Show More → Accounting → <strong>First-Party Tax Registration Number</strong></td></tr>
+      </table>
+      <div class="alert alert-warn">Sem o grupo <code>G_ORGANIZATIONS</code> no XML, o conector não conseguirá identificar o CNPJ da empresa escriturante e a integração não será realizada corretamente.</div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Parâmetros de soma de impostos no conector</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>O conector disponibiliza parâmetros que permitem configurar se os valores de <strong>ICMS, IPI, ICMS ST, FCP, FCP ST, PIS ou COFINS</strong> devem ser somados em outros campos do documento fiscal. Abaixo estão os parâmetros disponíveis e suas opções.</p>
+
+      <h4>SOMA_ICMS_IMPORT_VLOUTRO</h4>
+      <p>Soma valores de ICMS, FCP, PIS e COFINS no campo <strong>Valor de Outros</strong> (outras despesas) do item do documento fiscal de importação — aplicável a CFOPs iniciados por <code>3</code> quando o CST de ICMS for <code>00</code> ou <code>90</code>.</p>
+      <table class="compare-table">
+        <tr><th>Valor</th><th>Comportamento</th></tr>
+        <tr><td><code>0</code></td><td>Não soma</td></tr>
+        <tr><td><code>1</code></td><td>Soma o valor de ICMS, FCP, PIS e COFINS no campo Outros</td></tr>
+      </table>
+
+      <h4>SOMA_IPI_VLOUTRO</h4>
+      <p>Indica se o valor de IPI deve ser somado em outro campo. O padrão (quando o parâmetro não estiver definido) é tratado como <code>00</code>.</p>
+      <table class="compare-table">
+        <tr><th>Valor</th><th>Comportamento</th></tr>
+        <tr><td><code>00</code></td><td>Não faz nenhum tipo de soma (padrão)</td></tr>
+        <tr><td><code>01</code></td><td>Soma IPI apenas no valor de outras despesas do item</td></tr>
+        <tr><td><code>20</code></td><td>Soma IPI na base isenta de ICMS e não soma em outras despesas</td></tr>
+        <tr><td><code>21</code></td><td>Soma IPI na base isenta de ICMS e também em outras despesas</td></tr>
+        <tr><td><code>30</code></td><td>Soma IPI na base outra de ICMS e não soma em outras despesas</td></tr>
+        <tr><td><code>31</code></td><td>Soma IPI na base outra de ICMS e também em outras despesas</td></tr>
+      </table>
+
+      <h4>SOMA_ST_VLOUTRO</h4>
+      <p>Indica se os valores de ST (ICMS-ST e FCP-ST) devem ser somados em outro campo. O padrão (quando o parâmetro não estiver definido) é tratado como <code>00</code>.</p>
+      <table class="compare-table">
+        <tr><th>Valor</th><th>Comportamento</th></tr>
+        <tr><td><code>00</code></td><td>Não faz nenhum tipo de soma (padrão)</td></tr>
+        <tr><td><code>01</code></td><td>Soma ST apenas no valor de outras despesas do item</td></tr>
+        <tr><td><code>20</code></td><td>Soma ST na base isenta de ICMS e não soma em outras despesas</td></tr>
+        <tr><td><code>21</code></td><td>Soma ST na base isenta de ICMS e também em outras despesas</td></tr>
+        <tr><td><code>30</code></td><td>Soma ST na base outra de ICMS e não soma em outras despesas</td></tr>
+        <tr><td><code>31</code></td><td>Soma ST na base outra de ICMS e também em outras despesas</td></tr>
+      </table>
+
+      <div class="alert alert-info">Quando um parâmetro não estiver definido no conector, o comportamento padrão será aplicado automaticamente conforme descrito em cada tabela acima.</div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Fluxo de Reversão</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>O fluxo de reversão permite controlar e manter apenas a <strong>última versão</strong> de um documento lançado no ERP, evitando duplicidade de informações na Compliance.</p>
+
+      <h4>Como o Conector identifica uma nota de reversão</h4>
+      <p>O conector identifica que se trata de uma nota de reversão pelo sufixo presente no número do documento — podendo ser um <strong>ponto ( . )</strong> ou um <strong>hífen ( - )</strong>. Exemplo: nota <code>10.1</code> é uma revisão da nota <code>10</code>.</p>
+
+      <h4>O que acontece na Compliance</h4>
+      <p>Ao receber a solicitação de reversão, a Compliance executa as seguintes etapas:</p>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Identifica a <strong>última versão</strong> enviada pelo cliente, desconsiderando tudo após o <code>.</code> ou <code>-</code> no número da nota.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">Coloca em <strong>erro</strong> todas as notas anteriores já integradas com essa numeração.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">Integra <strong>somente a última versão</strong> do documento.</div></div>
+      </div>
+
+      <h4>Serviço Web da Compliance</h4>
+      <p>Abaixo o exemplo do endpoint utilizado para o processo de reversão:</p>
+      <div class="code-block">https://wshml.compliancefiscal.com.br/ComplianceService/reversaoDocumentoService?wsdl</div>
+      <div class="alert alert-info">Este é o endereço do serviço em ambiente de <strong>homologação (HML)</strong>. Em produção, a URL base pode variar conforme o ambiente do cliente.</div>
+
+      <h4>Importante</h4>
+      <div class="alert alert-warn">Quando a Compliance <strong>não encontra nenhuma versão anterior</strong> do documento, o lote de reversão fica com <strong>erro</strong>. Porém, mesmo assim, <strong>o documento enviado é integrado normalmente</strong>.</div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Mapeamento — Valor de desconto em NF-e de entrada</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>Para integrar o valor de desconto presente em uma NF-e de entrada, utilize o seguinte mapeamento:</p>
+      <div class="code-block">Compliance : nfMercantis/itens/vlDesc
+Oracle     : G_LINES/ALLOCATED_AMT_DISCOUNT</div>
+      <div class="alert alert-info">Lembre-se: este mapeamento é específico para <strong>NF-e de entrada</strong>. Para outros tipos de documento, o campo de origem pode ser diferente.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── IMPOSTOS RETIDOS ── -->
+<div class="page" id="page-impostos">
+  <p class="page-title">🧾 Impostos Retidos em Documentos</p>
+  <p class="page-subtitle">Integração via agendamento — objeto 46.1</p>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Funcionamento, extrator e data de referência</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>A integração de impostos retidos captura os dados diretamente do extrator CORE da Oracle: <code>LACLS_ExtractTaxWithholdingDataDm</code>. O processo é executado via <strong>Agendamento → 46.1</strong>. Ao configurar o agendamento, informe o mês desejado.</p>
+
+      <h4>Data de referência</h4>
+      <p>O conector utiliza como data de referência o valor da tag <code>TAX_POINT_DATE</code>, independentemente de a retenção ocorrer na entrada da nota ou no pagamento. O próprio extrator Oracle já aplica as derivações corretas para cada cenário:</p>
+      <table class="compare-table">
+        <tr><th>Tipo de Retenção</th><th>Flag</th><th>Data derivada pelo extrator</th></tr>
+        <tr><td>Na entrada da nota</td><td><code>WHT_CALC_POINT_FLAG = Invoice</code></td><td><code>GL_DATE</code></td></tr>
+        <tr><td>No pagamento</td><td><code>WHT_CALC_POINT_FLAG = Payment</code></td><td><code>CHECK_DATE</code></td></tr>
+      </table>
+      <div class="alert alert-info">O conector apenas consome a informação já tratada pelo extrator via <code>TAX_POINT_DATE</code> — não há lógica adicional de derivação de datas no conector.</div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">⚠️ Integre a nota fiscal antes dos impostos retidos</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <div class="alert alert-warn">É fundamental que a nota fiscal seja integrada <strong>antes</strong> da integração dos impostos retidos.</div>
+      <p>Os dados cadastrais como <strong>participante</strong>, <strong>item</strong> e <strong>unidade de medida</strong> são enviados junto com a nota fiscal. Se o imposto retido for integrado sem que a nota correspondente já tenha sido processada, o lote do Web Service (WS) poderá apresentar erros e rejeições, pois esses dados cadastrais ainda não estarão disponíveis na Compliance.</p>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">🔎 Impostos não integrados — Como diagnosticar</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>Quando o cliente relatar que determinados impostos retidos não foram integrados à Compliance, a causa mais comum é a ausência do <code>TAX_TYPE_CODE</code> ou do <code>TAX</code> cadastrado no Conector.</p>
+
+      <h4>Como diagnosticar</h4>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Solicite ao cliente o <strong>XML Oracle do extrator</strong> <code>LACLS_ExtractTaxWithholding</code>.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">Analise o XML para identificar qual imposto foi enviado pelo Oracle mas <strong>não chegou à Compliance</strong>.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">Se estiver faltando, solicite o cadastro à <strong>equipe de Integração</strong> abrindo um RM, para que o de-para entre o imposto Oracle e o <code>codImposto</code> da Compliance seja configurado corretamente.</div></div>
+      </div>
+
+      <div class="alert alert-info">O cadastro do <code>TAX_TYPE_CODE</code> ou <code>TAX</code> no Conector é necessário para que o sistema realize o de-para entre o código do imposto no Oracle e o <code>codImposto</code> correspondente na Compliance. Sem esse vínculo, o imposto é ignorado durante a integração.</div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Mapeamento — Código da natureza de rendimento</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>O código da natureza de rendimento é enviado à Compliance no campo <code>pgtos/codNatRend</code>. Existem duas formas de obter esse valor no Oracle Cloud:</p>
+
+      <h4>Opção 1 — via LACLS_NAT_REND_CODE (preferencial)</h4>
+      <p>Quando o cliente configurou o código de natureza de rendimento por meio do tipo de relatório Oracle, o valor deve ser capturado conforme o caminho abaixo:</p>
+      <div class="code-block">Compliance : pgtos/codNatRend
+Oracle Cloud: G_TAXES_WITHHELD_V / G_TAX_REPORTING_CODES
+              → REPORTING_TYPE_CODE = LACLS_NAT_REND_CODE
+              → capturar o valor do campo: REP_CODE_TAX_RATE</div>
+
+      <h4>Opção 2 — via de-para no banco do Conector (fallback)</h4>
+      <p>Caso o cliente <strong>não envie</strong> o mapeamento pela opção 1, utiliza-se o valor da tag <code>SERVICE_LIST_CODE</code>, aplicando o de-para previamente cadastrado no banco do Conector.</p>
+
+      <h4>Documentações CORE Oracle para consulta</h4>
+      <ul>
+        <li><strong>LACLS - Integrations with ISVs</strong> (KB20757)</li>
+        <li><strong>KB6533 - LACLS_FISCAL_SOLUTION_PATH</strong></li>
+      </ul>
+      <div class="alert alert-info">Nas documentações acima, pesquise por <code>LACLS_NAT_REND_CODE</code> para localizar rapidamente a seção relevante.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SPED ── -->
+<div class="page" id="page-sped">
+  <p class="page-title">📊 SPED — F100, F600, Bloco K, Bloco H</p>
+  <p class="page-subtitle">Escrituração fiscal digital via extratores CORE Oracle</p>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">F600 — Saídas AR</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <ul>
+        <li>Extrator: <code>F600_LACLS_ExtractArSpedDataDm_Incremental</code> (baseado no CORE)</li>
+        <li>Integra apenas impostos com <code>TAX_TYPE_CODE</code> previamente cadastrados no conector de PIS/COFINS com <code>G_TAX_REPORTING_CODES</code> e <code>REPORTING_TYPE_CODE = LACLS_BR_WHT_TYPE</code></li>
+        <li>Transações no AR devem estar <strong>quitadas</strong></li>
+        <li>Agendamento: <strong>50.11</strong></li>
+        <li>Documentação Oracle: <em>LACLS_Fiscal_ISV_Integrations_for_Brazil.pdf (pág. 18)</em></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">F100 — Saídas AR</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <ul>
+        <li>Extrator: <code>LACLS_ExtractArSpedDataDm_Incremental</code></li>
+        <li>Integra apenas documentos <code>INVOICES/INVOICE_TYPE</code> com <code>TRX_FD_TYPE_DETERMINANT = RECIBO</code> e com TAX previamente cadastrado no conector de PIS/COFINS</li>
+        <li>Agendamento: <strong>50.1</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Inventário — Bloco H</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <ul>
+        <li>Extrator: <code>LACLS_ExtractSpedInvBlocoHDm</code></li>
+        <li>Organização de inventário e Livro de inventário devem ser previamente cadastrados no Conector</li>
+        <li>Parâmetro no Conector: envio do Bloco H <strong>anual</strong> ou <strong>mensal</strong></li>
+        <li>Data de referência do item: último dia de cada mês ou 31/12</li>
+        <li>Agendamento: <strong>2.1</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Controle de Produção e Estoque — Bloco K</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <ul>
+        <li>Extrator: <code>LACLS_SpedInvBlocoKDm</code></li>
+        <li>Organização e empresa LRU devem ser previamente cadastrados no conector</li>
+        <li>Blocos disponíveis: <strong>0200 · K200 · K230/K235 · K280</strong></li>
+        <li>Agendamento: <strong>48.1</strong></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── DADOS CONTÁBEIS ── -->
+<div class="page" id="page-contabil">
+  <p class="page-title">📒 Dados Contábeis e Cadastros</p>
+  <p class="page-subtitle">Lançamentos, Saldos, Centro de Custo e Plano de Contas</p>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Modelo de Integração — BI Publisher (XMLPServer)</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>A integração de dados contábeis é realizada via extratores da Compliance disponibilizados no <strong>Oracle BI Publisher (XMLPServer)</strong>.</p>
+      <p>Padrão de URL: <code>URL_CLIENTE/xmlpserver</code></p>
+      <p>Exemplo: <code>https://apresentacao-test.fa.ocs.oraclecloud.com/xmlpserver</code></p>
+      <div class="code-block">/Custom/COMPLIANCE/GL/COMPL_PLANO_CONTA_RPT.xdo
+/Custom/COMPLIANCE/GL/COMPL_CENTRO_CUSTO_RPT.xdo
+/Custom/COMPLIANCE/GL/COMPL_GL_SALDOS_RPT.xdo
+/Custom/COMPLIANCE/GL/COMPL_GL_CAPA_LCTO_RPT.xdo
+/Custom/COMPLIANCE/GL/COMPL_GL_PARTIDAS_RPT.xdo</div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Centro de Custo e Plano de Contas</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <ul>
+        <li>Extratores: <code>COMPL_CENTRO_CUSTO_DM</code> e <code>COMPL_PLANO_CONTA_DM</code></li>
+        <li>Baseados no extrator CORE Oracle: <code>LACLS_ChartOfAccountsDm</code></li>
+        <li>Extrator Oracle CORE: <code>/Custom/Local Solution/BR/Fiscal Integrations/LACLS_ChartOfAccounts.xdo</code></li>
+        <li>Agendamentos: <strong>1.10</strong> (Centro de Custo) e <strong>1.9</strong> (Plano de Contas)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Lançamentos e Saldos</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <ul>
+        <li>Extratores: <code>COMPL_GL_CAPA_LCTO_DM</code>, <code>COMPL_GL_PARTIDAS_DM</code> e <code>COMPL_GL_SALDOS_DM</code></li>
+        <li>Envio realizado para <strong>API do Novo Contábil</strong>, criptografado em <strong>base64</strong></li>
+        <li>Agendamentos: <strong>32.1</strong> e <strong>32.2</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Diagnóstico — Conta contábil não integrada</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <table class="compare-table">
+        <tr><th>Resultado</th><th>Diagnóstico</th></tr>
+        <tr><td>Sai no CORE, não sai na Compliance</td><td>Possível problema na query do extrator da Compliance</td></tr>
+        <tr><td>Não sai no CORE, não sai na Compliance</td><td>Problema no ERP (setup, ausência de movimentação ou parametrização)</td></tr>
+        <tr><td>Sai nos dois extratores</td><td>Avaliar etapa posterior: parse do conector e envio para Compliance</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── ARTEFATOS ── -->
+<div class="page" id="page-artefatos">
+  <p class="page-title">🔄 Artefatos e Retornos</p>
+  <p class="page-subtitle">Guia de consulta para suporte — NFSe, CT-e, NF-e e Liberação de Hold</p>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Artefato NFS-e — Pré-requisitos e fluxo</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <h4>Pré-requisitos</h4>
+      <ul>
+        <li>Parâmetro <code>DM_UTIL_WS_ARTEFATO = 1</code> ativo no conector</li>
+        <li>Modelo do documento fiscal cadastrado no Conector</li>
+        <li>Container ativo</li>
+        <li>Sources cadastradas no Oracle: <strong>'NFSe com OC'</strong> e <strong>'NFSe sem OC'</strong></li>
+        <li>Supplier com cadastro ativo e condição de pagamento selecionada no Oracle</li>
+      </ul>
+      <h4>Fluxo</h4>
+      <p>O conector realiza o <strong>insert da NFS-e diretamente no AP</strong> via API da Oracle. O tempo de chamada é parametrizável.</p>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Artefato CT-e / NF-e — Pré-requisitos e fluxo</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <h4>Pré-requisitos</h4>
+      <ul>
+        <li>Parâmetro <code>DM_UTIL_WS_ARTEFATO = 1</code> ativo no conector</li>
+        <li>Modelo do documento fiscal cadastrado no Conector</li>
+        <li>Container ativo</li>
+        <li>Somente documentos com status <strong>autorizado</strong> são enviados</li>
+      </ul>
+      <h4>Fluxo</h4>
+      <p>O XML é compactado em um <strong>arquivo zip</strong> e disponibilizado no UCM Oracle, no diretório:</p>
+      <div class="code-block">scm$/BrazilSEFAZSupplierMessages$/import$</div>
+      <p>Jobs Oracle que devem estar ativos para processar o arquivo:</p>
+      <ul>
+        <li><strong>Import Brazil Electronic Documents</strong></li>
+        <li><strong>Import and Validate Electronic Fiscal Documents</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">🔎 Erro ao enviar Artefato NFS-e — PaymentMethod</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>A Compliance envia os documentos de serviço ao Oracle por meio da <strong>API Core de faturas</strong>:</p>
+      <a class="doc-link" href="https://docs.oracle.com/en/cloud/saas/financials/26b/farfa/op-invoices-post.html" target="_blank">🔗 Oracle Financials REST API — POST /invoices</a>
+
+      <h4>Contexto do problema</h4>
+      <p>Algumas informações enviadas à API seguem os padrões definidos pela própria documentação Oracle. Um dos campos que pode gerar dúvidas é o <code>PaymentMethod</code>:</p>
+
+      <table class="compare-table">
+        <tr><th>Campo</th><th>Tipo</th><th>Tamanho máx.</th></tr>
+        <tr><td><code>PaymentMethod</code></td><td>string</td><td>100 caracteres</td></tr>
+      </table>
+
+      <h4>O que diz a documentação Oracle</h4>
+      <div class="alert alert-info">
+        <strong>EN:</strong> "Indicates how the first party payer is going to make the payment for the invoice. Examples include check, cash, and credit. The value can either be provided while creating an invoice or populated by default based on the Payment Method Default Basis setup in the Manage Disbursement System Options."<br><br>
+        <strong>PT:</strong> Indica como o pagador principal realizará o pagamento da fatura. Exemplos: cheque, dinheiro, cartão de crédito. O valor pode ser informado durante a criação da fatura ou preenchido automaticamente com base na configuração de <em>Método de Pagamento Padrão</em> nas Opções do Sistema de Pagamento.
+      </div>
+
+      <h4>Por que a Compliance não envia esse campo?</h4>
+      <p>A Compliance não possui informação sobre a forma de pagamento do documento fiscal. Por isso, o campo <code>PaymentMethod</code> <strong>não é enviado</strong> na integração.</p>
+      <p>Nesse caso, a própria API Oracle aplica a segunda opção prevista na documentação: o campo é <strong>preenchido automaticamente</strong> com base nas configurações padrão definidas no ERP do cliente (Manage Disbursement System Options).</p>
+
+      <div class="alert alert-warn">Se o cliente relatar erro relacionado ao <code>PaymentMethod</code>, verificar se as configurações padrão de método de pagamento estão corretamente definidas no Oracle, pois é de lá que a API buscará o valor automaticamente.</div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">⚠️ Limitação de 30 dias para retorno de artefato</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <div class="alert alert-warn">O retorno de artefato só funciona quando o documento está disponível no Web Service da Compliance. Para isso, o documento precisa ter sido emitido nos <strong>últimos 30 dias</strong>.</div>
+      <p>Caso o documento seja anterior a esse período, o retorno automático não será realizado. Nesses casos, é necessário realizar uma intervenção manual diretamente na base de dados da Compliance, atualizando as seguintes colunas na tabela <code>nota_fiscal</code>:</p>
+      <ul>
+        <li><code>dt_hr_ent_sist</code></li>
+        <li><code>dt_st_proc</code></li>
+      </ul>
+      <div class="alert alert-info">Essa intervenção deve ser realizada com cautela e preferencialmente pela equipe de Integração, após alinhamento com o time de suporte da Compliance.</div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Processo de Liberação de Hold</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>Aplicável a documentos de <strong>NF-e e CT-e</strong> com hold ativa no FDC. O tempo de chamada é parametrizável.</p>
+      <div class="flow" style="margin: 14px 0;">
+        <span class="flow-step">Conector captura arquivos iniciados em ValidateBrazil%</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Solicita status no WS e consulta o protocolo</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Monta XML no padrão de retorno da Sefaz</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Insere 'isv_ok' no Comments para retirar da fila</span>
+      </div>
+      <table class="compare-table">
+        <tr><th>Situação</th><th>Resultado</th></tr>
+        <tr><td>Documento autorizado</td><td>Hold ativa é retirada; documento segue o fluxo normalmente no ERP</td></tr>
+        <tr><td>Documento cancelado</td><td>Hold permanece ativa; status do documento é alterado para cancelado</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── PEDIDO DE COMPRA ── -->
+<div class="page" id="page-pedido">
+  <p class="page-title">🛒 Pedido de Compra</p>
+  <p class="page-subtitle">Integração de Ordens de Compra Oracle → Compliance</p>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">⚠️ Premissa — Status do Pedido de Compra</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <div class="alert alert-warn">Para que um Pedido de Compra seja integrado, ele deve estar obrigatoriamente com o status <strong>"Open"</strong>.</div>
+      <p>Pedidos com outros status não serão considerados pelo conector durante o processo de integração. Caso o cliente relate que um PO não foi integrado, verifique o status do pedido no Oracle como primeiro passo do diagnóstico.</p>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Fluxo de Pedido de Compra</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <div class="flow">
+        <span class="flow-step">Pedido de Compra disponibilizado no Oracle</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Conector consulta API CORE Oracle</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Envio para WS da Compliance</span>
+      </div>
+      <h4>Endpoints</h4>
+      <div class="code-block">API Oracle:
+/fscmRestApi/resources/11.13.18.05/purchaseOrders/{purchaseOrdersUniqID}
+
+Web Service Compliance:
+/ComplianceWsPedido/pedidoService</div>
+      <p>Tempo de chamada <strong>parametrizável</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── GUIAS DE PAGAMENTO ── -->
+<div class="page" id="page-guias">
+  <p class="page-title">💳 Guias de Pagamento</p>
+  <p class="page-subtitle">Integração de guias fiscais via Web Service</p>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Funcionamento</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <ul>
+        <li>Disponibilizada pela Compliance no Web Service: <code>ComplianceWsGuiaPgto/solicitaGuiaPgtoService</code></li>
+        <li>Insert das guias realizado diretamente no AP via <strong>REST API</strong></li>
+      </ul>
+      <h4>Atributos utilizados</h4>
+      <div class="code-block">LACLS_BR_REVENUE_CODE
+LACLS_BR_CONTRIB_TYPE
+LACLS_BR_CONTRIB_NUMBER
+LACLS_BR_CONTRIB_NAME
+LACLS_BR_PERIOD</div>
+      <p>Conforme documentação Oracle <em>GUIDE_LACLS_BR_UIG_AP_TAX</em>, item 7.</p>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">Configurações e Pré-requisitos</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <ul>
+        <li>Serviço deve estar ativo: parâmetro <code>DM_UTIL_WS_ARTEFATO = 1</code> na tabela <code>mult_org</code></li>
+        <li>Devidamente cadastrado no Conector</li>
+        <li>Container ativo</li>
+        <li>Usuário da Compliance deve ter permissão: <strong>Accounts Payable Specialist</strong></li>
+        <li>Cadastro na Compliance com informações do <strong>"SITE"</strong></li>
+        <li>Supplier deve ter <strong>condição de pagamento</strong> selecionada no Oracle</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── BUSCA ── -->
+<div class="page" id="page-search">
+  <p class="page-title" id="search-title">Resultados da busca</p>
+  <p class="page-subtitle" id="search-subtitle"></p>
+  <div id="search-results"></div>
+</div>
+
+</main>
+</div>
+
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    const nav = document.getElementById('nav-' + id);
+    if (nav) nav.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function toggleCard(header) {
+    const body = header.nextElementSibling;
+    const icon = header.querySelector('.toggle-icon');
+    const open = body.classList.toggle('open');
+    if (icon) icon.style.transform = open ? 'rotate(0deg)' : 'rotate(-90deg)';
+  }
+
+  function handleSearch(query) {
+    if (!query.trim()) { showPage('index'); return; }
+    const q = query.toLowerCase();
+    const allCards = document.querySelectorAll('.content-card');
+    const results = [];
+
+    allCards.forEach(card => {
+      if (card.closest('#page-search')) return;
+      if (card.innerText.toLowerCase().includes(q)) {
+        const clone = card.cloneNode(true);
+        clone.querySelector('.content-card-body').classList.add('open');
+        const hdr = clone.querySelector('.content-card-header');
+        hdr.style.cursor = 'default';
+        results.push(clone);
+      }
+    });
+
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.getElementById('page-search').classList.add('active');
+    document.getElementById('search-title').textContent = results.length
+      ? `${results.length} resultado(s) para "${query}"`
+      : `Nenhum resultado para "${query}"`;
+    document.getElementById('search-subtitle').textContent = results.length
+      ? 'Clique em qualquer seção para navegar até o módulo correspondente.'
+      : 'Tente outros termos.';
+    const container = document.getElementById('search-results');
+    container.innerHTML = '';
+    if (results.length === 0) {
+      container.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><p>Nenhum resultado encontrado.</p></div>';
+    } else {
+      results.forEach(r => container.appendChild(r));
+    }
+  }
+</script>
+</body>
+</html>
