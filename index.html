@@ -258,6 +258,34 @@
     <div class="index-card" onclick="showPage('artefatos')"><div class="index-card-icon">🔄</div><div class="index-card-title">Artefatos e Retornos</div><div class="index-card-desc">NFSe, CTe, NFe, Hold</div></div>
   </div>
 
+  <div class="content-card">
+    <div class="content-card-header" onclick="toggleCard(this)">
+      <span class="content-card-title">🔛 Ativar / Desativar Faturamento (FDG ou AR)</span><span class="toggle-icon">▼</span>
+    </div>
+    <div class="content-card-body open">
+      <p>O Conector disponibiliza no painel principal um controle de <strong>Faturamento</strong> que permite ativar ou desativar o processamento de emissão de documentos fiscais (FDG ou AR) para uma determinada empresa.</p>
+
+      <h4>Como identificar o status</h4>
+      <table class="compare-table">
+        <tr><th>Status</th><th>Indicador visual</th><th>Significado</th></tr>
+        <tr><td><strong>Ativo</strong></td><td>🟢 Círculo verde</td><td>O faturamento está em execução normalmente</td></tr>
+        <tr><td><strong>Inativo</strong></td><td>🔴 Círculo vermelho</td><td>O faturamento está pausado — documentos não serão processados</td></tr>
+      </table>
+
+      <h4>Quando utilizar</h4>
+      <ul>
+        <li>Durante manutenções ou ajustes no conector que exijam pausar temporariamente o envio de documentos</li>
+        <li>Quando o cliente solicitar interrupção do fluxo de emissão por motivo operacional</li>
+        <li>Para evitar reprocessamentos indevidos durante investigações de erro</li>
+      </ul>
+
+      <div class="alert alert-warn">Com o faturamento <strong>Inativo</strong>, nenhum documento FDG ou AR será processado ou enviado à Compliance até que seja reativado. Certifique-se de reativar após concluir a manutenção.</div>
+
+      <h4>Como acessar</h4>
+      <p>O controle de Faturamento está disponível diretamente no <strong>painel inicial do Conector</strong>, em <code>oracle.compliancefiscal.com.br</code>, ao lado do indicador de status do Webservice CSF.</p>
+    </div>
+  </div>
+
   <div class="mod-section-title" style="margin-top: 32px;">📋 Procedimentos Operacionais</div>
 
   <div class="content-card">
